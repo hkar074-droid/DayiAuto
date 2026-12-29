@@ -4,9 +4,7 @@ name: Dayi Auto APK
 on:
   workflow_dispatch:
   push:
-    paths:
-      - 'DayiAuto-V1.zip'
-      - '.github/workflows/build.yml'
+    branches: [main]
 
 jobs:
   build:
@@ -16,26 +14,30 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Java 17
+      - name: Set up Java
         uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: '17'
 
-      - name: Android SDK
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+
+      - name: Set up Android SDK
         uses: android-actions/setup-android@v3
 
-      - name: Install SDK
+      - name: Install Android SDK
         run: sdkmanager "platforms;android-35" "build-tools;35.0.0"
 
       - name: Extract project
-        run: |
-          unzip -q DayiAuto-V1.zip -d /tmp/dayiauto
+        run: unzip -q DayiAuto-V1.zip -d /tmp/dayiauto
 
       - name: Build APK
         run: |
           cd /tmp/dayiauto/DayiAuto
-          gradle --no-daemon assembleDebug
+          gradle assembleDebug
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
